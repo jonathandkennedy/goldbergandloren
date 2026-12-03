@@ -757,8 +757,9 @@ attorney-advertising lines don't. Texas and Arizona pages are untouched.
   anywhere in the state by phone or video. No office is claimed or implied.
 - **City pages:** a new section, "{Case} {Lawyers|Attorneys} Serving {City} and {County}", with
   three cards: who files the crash report, the court a suit is usually heard in (TN: the county's
-  Circuit Court, filed where the crash happened, Tenn. Code Ann. § 20-4-101; GA: the State Court
-  of the county, generally where the at-fault driver lives, Ga. Const. art. VI, § II, ¶ VI) and the
+  Circuit Court, filed where the crash happened, Tenn. Code Ann. § 20-4-101; GA: the county's State
+  Court, or its Superior Court where it has none (Columbia, Oconee), generally where the at-fault
+  driver lives, Ga. Const. art. VI, § II, ¶ VI) and the
   state's deadline (TN one year, GA two years, as in the ads).
 - **Statewide and near-me pages:** a new section, "… Serving All of {State}" (city near-me pages:
   "Serving Clients Anywhere in {State}"), with roads, crash-report agency and court for the big
@@ -777,5 +778,9 @@ attorney-advertising lines don't. Texas and Arizona pages are untouched.
 - **Tests:** `tests/rep-landers-e2e.mjs` checks each of the above on every TN/GA page.
 - **Not done here (needs Google Ads access):** confirming each keyword's final URL (handoff step 0)
   and finding the GA "hit and run lawyer" lander used as the model.
+- **Sources checked (2026-12-03):** each court against its county's or clerk's site (Columbia and
+  Oconee have no State Court), Tenn. Code Ann. §§ 20-4-101 and 16-15-501 (General Sessions up to
+  $25,000), Ga. Const. art. VI, § II, ¶ VI, and the crash-report agencies' own pages (Columbus PD,
+  Bibb and Richmond County Sheriff's Offices, Savannah PD, Chatham County PD, Clarksville PD).
 - **Needs the firm's approval before ads rely on it:** the new court, venue and crash-report
   statements (all cited), and the review treatment.
