@@ -110,6 +110,9 @@ const PARTNERS = `<picture><img src="/img/partners-720.webp" srcset="/img/partne
 const TAGS = `<figcaption><span class="tn"><b>James M. Loren</b><i>Senior Partner</i></span><span class="tn"><b>George Z. Goldberg</b><i>Founding Partner</i></span></figcaption>`;
 const CAR_ICON = c => `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='${c.replace("#", "%23")}' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 17H3.5v-4.5L6 7h12l2.5 5.5V17H19'/%3E%3Cpath d='M3.5 12.5h17'/%3E%3Ccircle cx='7.5' cy='17' r='2'/%3E%3Ccircle cx='16.5' cy='17' r='2'/%3E%3Cpath d='M9.5 17h5'/%3E%3C/svg%3E")`;
 const RENTAL = `<h2 class="rental">Ask Us About Our Rental Car</h2>`;
+// Tennessee and Georgia: the same line, not a heading (as a heading it sat over the crash-facts
+// paragraph, which it doesn't describe), after that paragraph at the end of the hero's text
+const RENTAL_LINE = `<p class="rental">Ask Us About Our Rental Car</p>`;
 
 const CSS = {
   long: `
@@ -144,6 +147,27 @@ const CSS = {
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 @media (max-width:640px){.hero-team{margin:0 auto;max-width:340px}.rental{justify-content:center;font-size:17px;gap:8px}.rental::before{width:24px;height:24px}}
 @media (max-width:374px){.tn{padding:5px 8px 6px}.tn b{font-size:11.5px}.tn i{font-size:8.5px;letter-spacing:.08em}}
+`,
+  // Tennessee and Georgia on phones: the headline, the call button and the form first, so the
+  // form starts on the first screen; the checklist, photo and local facts follow it
+  stateMobile: `p.rental{font-weight:700}
+@media (max-width:640px){
+.hero{padding:10px 0 22px}
+.hero .box{display:flex;flex-direction:column;gap:0;padding:14px 12px}
+.hero .box>div:first-child,.hero .pitch,.hero .pitch>div{display:contents}
+.hero .stat{order:1;align-self:center;text-align:center;font-size:11.5px;margin-bottom:4px}
+.hero h1{order:2;text-align:center;font-size:30px;line-height:1.04;margin-bottom:8px}
+.hero .sub{order:3;text-align:center;font-size:15.5px;line-height:1.42;margin-bottom:10px}
+.hero .callband{order:4;margin-bottom:12px;padding:9px 14px;gap:12px}
+.hero .callband .ring{width:40px;height:40px;box-shadow:0 0 0 5px rgba(201,165,92,.25)}
+.hero .callband b{font-size:22px}.hero .callband small{font-size:12px}
+.hero form.f{order:5;padding:14px 12px}
+.hero .f h2{font-size:19px}.hero .f .fs{font-size:13px;margin-bottom:10px}
+.hero .checks{order:6;margin:18px auto 0}
+.hero .rental{order:7}
+.hero .hero-team{order:8;margin:18px auto 0}
+.hero .local{order:9;margin-top:16px}
+}
 `,
 };
 
@@ -263,6 +287,7 @@ function build(p) {
   };
   const grab = (re, s = ctl) => (s.match(re) || [])[0] || (errs.push(`${ref}: missing ${re}`), "");
   const az = p.group === "AZ", sitelink = p.kind === "sitelink";
+  const drafted = !!p.draft; // Tennessee and Georgia: drafted by state-landers.mjs
 
   // the live lander's tracking, verbatim (for a state's keyword pages, the container its settings name)
   const trackHead = [/<!-- Google Tag Manager -->[\s\S]*?<!-- End Google Tag Manager -->/, /<!-- Microsoft Clarity -->[\s\S]*?<!-- End Microsoft Clarity -->/,
@@ -307,7 +332,9 @@ function build(p) {
       `Arizona cases are handled by attorney ${AZ.attorney}.`, "who handles Arizona cases", sitelink ? "*" : "+");
     rep(", among the highest rates per resident in Arizona", "", "Yuma per-resident claim (not in ADOT's report)", "*");
   }
-  if (st) rep(/ · Client review<\/small>/, " · Texas client</small>", "review labels (the reviews are from Texas clients)", sitelink ? "*" : 3);
+  // the reviews are from Texas clients: Arizona's say so; Tennessee and Georgia show no state
+  // (a Texas label on a Georgia page reads as a mismatch; no review is relabelled as local)
+  if (st) rep(/ · Client review<\/small>/, drafted ? "</small>" : " · Texas client</small>", "review labels", sitelink ? "*" : 3);
   // every remaining note, then the empty paragraphs they leave
   html = html.replace(/ ?<span class="ph"[^>]*>[^<]*<\/span>/g, "").replace(/<p(?: class="disc")?>\s*<\/p>\n?/g, "");
 
@@ -319,12 +346,13 @@ function build(p) {
     rep(/(<div class="micro">[^<]*<\/div>)/, "$1\n  " + RENTAL, "line under the call buttons");
   } else {
     rep(/<img src="(?:\.\.\/)+assets\/george-goldberg\.jpg"[^>]*>/, `<figure class="hero-team">${PARTNERS}${TAGS}</figure>`, "hero headshot");
-    rep(/(<ul class="checks">[\s\S]*?<\/ul>)/, "$1\n    " + RENTAL, "hero checklist");
+    if (drafted) rep(/(<p class="local">[\s\S]*?<\/p>)/, "$1\n  " + RENTAL_LINE, "hero crash-facts paragraph");
+    else rep(/(<ul class="checks">[\s\S]*?<\/ul>)/, "$1\n    " + RENTAL, "hero checklist");
     rep(/="(?:\.\.\/)+assets\/gl-logo\.svg"/, '="/img/gl-logo.svg"', "logo (preload, header, footer)", sitelink ? 2 : 3);
     if (p.group === "E") rep(new RegExp(`(<link rel="canonical" href="${BASE}${p.slug})/"`), `$1-simple/"`, "canonical");
   }
   if (!html.includes(`<link rel="canonical" href="${BASE}${p.url}">`)) errs.push(`canonical isn't ${BASE}${p.url}`);
-  rep("</style>", CSS[p.design] + "</style>", "closing style tag");
+  rep("</style>", CSS[p.design] + (drafted ? CSS.stateMobile : "") + "</style>", "closing style tag");
 
   // forms: real ids, consent where the design has a checkbox, a honeypot and an error line
   const nForms = count(html, /<form\b/);
@@ -371,7 +399,7 @@ function build(p) {
   rep("</body>", script(p, display) + (ctm ? "\n" + ctm : "") + "\n</body>", "closing body tag");
 
   // nothing the rep marked may survive, and nothing may point nowhere
-  for (const bad of ["VERIFY", "PLACEHOLDER", "Legal review", 'class="ph"', "../assets/", 'href="#"', "onsubmit", "hospital room", "home or hospital", "home or the hospital", "TEXAS RESULT", "highest rates per resident"])
+  for (const bad of ["VERIFY", "PLACEHOLDER", "TODO", "Legal review", 'class="ph"', "../assets/", 'href="#"', "onsubmit", "hospital room", "home or hospital", "home or the hospital", "TEXAS RESULT", "highest rates per resident"])
     if (html.includes(bad)) errs.push(`still contains "${bad}"`);
   if (!html.includes('<meta name="robots" content="noindex,nofollow">')) errs.push("not noindex");
   if (st && !html.includes(`Attorney responsible for this advertisement: ${st.attorney}`)) errs.push("no responsible attorney");
