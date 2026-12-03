@@ -59,8 +59,22 @@ export const STATES = {
         ["Does Tennessee cap injury damages?", "Non-economic damages in most injury cases are capped at $750,000, or $1,000,000 for catastrophic injuries; medical bills and lost wages aren't capped (Tenn. Code Ann. § 29-39-102).{s6}"],
       ],
       corridors: ["I-40", "I-24", "I-65", "I-75", "I-81", "I-26", "I-55", "I-840"],
+      // the local section: where a case is filed, the deadline, who files the crash report
+      venue: "Tennessee lets you file where the crash happened (Tenn. Code Ann. § 20-4-101).{s7}",
+      courtCard: court => `Usually ${court}, or General Sessions Court for a smaller claim. Tennessee lets you file where the crash happened (Tenn. Code Ann. § 20-4-101).{s7}`,
+      courtIn: "suits are usually filed in",
+      deadlineCard: "One year from the crash for most injury lawsuits (Tenn. Code Ann. § 28-3-104).{s2} Evidence fades faster, so call early.",
+      deadline: "most Tennessee injury lawsuits must be filed within one year of the crash (Tenn. Code Ann. § 28-3-104).{s2}",
+      anyReport: "city police, the county sheriff or the Tennessee Highway Patrol",
+      featured: ["nashville", "memphis", "knoxville", "chattanooga", "rutherford-county"],
+      // the statewide pages' "Serving all of Tennessee" cards: the areas above, plus
+      serving: [
+        { name: "Clarksville", county: "Montgomery County", court: "Montgomery County Circuit Court", roads: "I-24, Fort Campbell Boulevard and Wilma Rudolph Boulevard",
+          report: "the Clarksville Police Department, the Montgomery County Sheriff's Office or the Tennessee Highway Patrol" },
+      ],
       sources: {
         1: `Tennessee Department of Safety &amp; Homeland Security, Tennessee Traffic Crashes by Year, Type and County 2010–2025 (2025 data preliminary): <a href="https://www.tn.gov/content/dam/tn/safety/documents/crash_stats/Crash_Type.pdf" rel="nofollow noopener">tn.gov (PDF)</a>`,
+        7: `Tenn. Code Ann. § 20-4-101 (venue for transitory actions): <a href="https://law.justia.com/codes/tennessee/title-20/chapter-4/part-1/section-20-4-101/" rel="nofollow noopener">law.justia.com</a>`,
         2: `Tenn. Code Ann. § 28-3-104 (one-year limitation for personal injury): <a href="https://law.justia.com/codes/tennessee/title-28/chapter-3/part-1/section-28-3-104/" rel="nofollow noopener">law.justia.com</a>`,
         3: `McIntyre v. Balentine, 833 S.W.2d 52 (Tenn. 1992) (modified comparative fault): <a href="https://law.justia.com/cases/tennessee/supreme-court/1992/833-s-w-2d-52-2.html" rel="nofollow noopener">law.justia.com</a>`,
         6: `Tenn. Code Ann. § 29-39-102 (non-economic damages): <a href="https://law.justia.com/codes/tennessee/title-29/chapter-39/section-29-39-102/" rel="nofollow noopener">law.justia.com</a>`,
@@ -73,27 +87,32 @@ export const STATES = {
         truckLocal: "I-40 crosses Tennessee from Memphis to the North Carolina line, and I-24, I-65, I-75 and I-81 carry freight through Nashville, Chattanooga and Knoxville, so drivers share the road with heavy trucks every day.",
         report: "city police, the county sheriff or the Tennessee Highway Patrol",
         stat: "State crash data counts 44,079 injury crashes across Tennessee in 2025 (preliminary)." },
-      { slug: "nashville", name: "Nashville", city: "Nashville", kw: "nashville", second: { name: "Franklin", kw: "franklin-tn" },
+      { slug: "nashville", name: "Nashville", city: "Nashville", kw: "nashville", second: { name: "Franklin", kw: "franklin-tn", county: "Williamson County", court: "Williamson County Circuit Court" },
+        county: "Davidson County", court: "Davidson County Circuit Court", roads: "I-40, I-24, I-65 and Briley Parkway",
         local: "From I-40, I-24, I-65, I-440 and Briley Parkway, crashes are common across Nashville, Davidson County and Franklin.",
         truckLocal: "I-40, I-24 and I-65 meet in Nashville, so drivers on the interstates and Briley Parkway share the road with heavy trucks every day.",
         report: "Metro Nashville Police or the Tennessee Highway Patrol",
         stat: "State crash data counts 8,629 injury crashes in Davidson County in 2025 (preliminary)." },
-      { slug: "memphis", name: "Memphis", city: "Memphis", kw: "memphis", second: { name: "Germantown", kw: "germantown-tn" },
+      { slug: "memphis", name: "Memphis", city: "Memphis", kw: "memphis", second: { name: "Germantown", kw: "germantown-tn", county: "Shelby County", court: "Shelby County Circuit Court" },
+        county: "Shelby County", court: "Shelby County Circuit Court", roads: "I-40, I-240, I-55 and I-269",
         local: "From I-40, I-240, I-55 and I-269, crashes are common across Memphis, Shelby County and Germantown.",
         truckLocal: "I-40 and I-55 cross the Mississippi at Memphis, so drivers on I-240 and the bridges share the road with heavy trucks every day.",
         report: "the Memphis Police Department, the Shelby County Sheriff's Office or the Tennessee Highway Patrol",
         stat: "State crash data counts 6,757 injury crashes in Shelby County in 2025 (preliminary)." },
-      { slug: "knoxville", name: "Knoxville", city: "Knoxville", kw: "knoxville", second: { name: "Maryville", kw: "maryville-tn" },
+      { slug: "knoxville", name: "Knoxville", city: "Knoxville", kw: "knoxville", second: { name: "Maryville", kw: "maryville-tn", county: "Blount County", court: "Blount County Circuit Court" },
+        county: "Knox County", court: "Knox County Circuit Court", roads: "I-40, I-75, I-640 and Alcoa Highway",
         local: "From I-40, I-75, I-640, Alcoa Highway and Kingston Pike, crashes are common across Knoxville, Knox County and Maryville.",
         truckLocal: "I-40 and I-75 run together through Knoxville, so drivers on the interstates and Alcoa Highway share the road with heavy trucks every day.",
         report: "the Knoxville Police Department, the Knox County Sheriff's Office or the Tennessee Highway Patrol",
         stat: "State crash data counts 2,696 injury crashes in Knox County in 2025 (preliminary)." },
-      { slug: "chattanooga", name: "Chattanooga", city: "Chattanooga", kw: "chattanooga", second: { name: "Cleveland", kw: "cleveland-tn" },
+      { slug: "chattanooga", name: "Chattanooga", city: "Chattanooga", kw: "chattanooga", second: { name: "Cleveland", kw: "cleveland-tn", county: "Bradley County", court: "Bradley County Circuit Court" },
+        county: "Hamilton County", court: "Hamilton County Circuit Court", roads: "I-24, I-75, US-27 and TN-153",
         local: "From I-24, I-75, US-27 and TN-153, crashes are common across Chattanooga, Hamilton County and Cleveland.",
         truckLocal: "I-24 and I-75 meet in Chattanooga, so drivers on the interstates and US-27 share the road with heavy trucks every day.",
         report: "the Chattanooga Police Department, the Hamilton County Sheriff's Office or the Tennessee Highway Patrol",
         stat: "State crash data counts 2,651 injury crashes in Hamilton County in 2025 (preliminary)." },
-      { slug: "rutherford-county", name: "Rutherford County", city: "Murfreesboro", kw: "murfreesboro", second: { name: "Smyrna", kw: "smyrna-tn" },
+      { slug: "rutherford-county", name: "Rutherford County", city: "Murfreesboro", kw: "murfreesboro", second: { name: "Smyrna", kw: "smyrna-tn", county: "Rutherford County", court: "Rutherford County Circuit Court" },
+        county: "Rutherford County", court: "Rutherford County Circuit Court", roads: "I-24, I-840 and US-231",
         local: "From I-24, I-840 and US-231, crashes are common across Murfreesboro, Smyrna and La Vergne.",
         truckLocal: "I-24 between Nashville and Chattanooga runs through Murfreesboro, so drivers here share the road with heavy trucks every day.",
         report: "the Murfreesboro Police Department, the Rutherford County Sheriff's Office or the Tennessee Highway Patrol",
@@ -129,7 +148,21 @@ export const STATES = {
         ["Does Georgia cap injury damages?", "Georgia doesn't cap compensatory damages in car crash cases. Punitive damages are generally capped at $250,000, with exceptions such as drunk driving (O.C.G.A. § 51-12-5.1).{s6}"],
       ],
       corridors: ["I-75", "I-85", "I-20", "I-16", "I-95", "I-285", "I-575", "I-985"],
+      // the local section: where a case is filed, the deadline, who files the crash report
+      venue: "Georgia suits are generally filed in the county where the at-fault driver lives (Ga. Const. art. VI, § II, ¶ VI).{s7}",
+      courtCard: court => `Often ${court}. Georgia suits are generally filed where the at-fault driver lives (Ga. Const. art. VI, § II, ¶ VI),{s7} so it can be another county.`,
+      courtIn: "suits are often heard in",
+      deadlineCard: "Two years from the crash for most injury lawsuits (O.C.G.A. § 9-3-33),{s2} and six months to give a city written notice of a claim (O.C.G.A. § 36-33-5).",
+      deadline: "most Georgia injury lawsuits must be filed within two years of the crash (O.C.G.A. § 9-3-33),{s2} and a claim against a city needs written notice within six months (O.C.G.A. § 36-33-5).",
+      anyReport: "city or county police, the sheriff or the Georgia State Patrol",
+      featured: ["atlanta", "macon", "augusta", "savannah"],
+      // the statewide pages' "Serving all of Georgia" cards: the areas above, plus
+      serving: [
+        { name: "Columbus", county: "Muscogee County", court: "the State Court of Muscogee County", roads: "I-185, J.R. Allen Parkway and Manchester Expressway",
+          report: "the Columbus Police Department or the Georgia State Patrol" },
+      ],
       sources: {
+        7: `Constitution of the State of Georgia, art. VI, § II, ¶ VI (venue: county where the defendant resides): <a href="https://law.justia.com/constitution/georgia/conart6.html" rel="nofollow noopener">law.justia.com</a>`,
         2: `O.C.G.A. § 9-3-33 (two-year limitation for personal injury): <a href="https://law.justia.com/codes/georgia/title-9/chapter-3/article-2/section-9-3-33/" rel="nofollow noopener">law.justia.com</a>`,
         3: `O.C.G.A. § 51-12-33 (comparative negligence): <a href="https://law.justia.com/codes/georgia/title-51/chapter-12/article-2/section-51-12-33/" rel="nofollow noopener">law.justia.com</a>`,
         6: `O.C.G.A. § 51-12-5.1 (punitive damages): <a href="https://law.justia.com/codes/georgia/title-51/chapter-12/article-1/section-51-12-5-1/" rel="nofollow noopener">law.justia.com</a>`,
@@ -143,35 +176,43 @@ export const STATES = {
         report: "city or county police, the sheriff or the Georgia State Patrol",
         stat: "Georgia's Governor's Office of Highway Safety counts 371,130 police-reported crashes and 1,403 traffic deaths in the state in 2024.",
         statSource: `Georgia Governor's Office of Highway Safety, Georgia Traffic Safety Facts: Overview of Motor Vehicle Crashes in 2024 (October 2026): <a href="https://www.gahighwaysafety.org/wp-content/uploads/2026/10/2024-Overview-of-Motor-Vehicle-Crashes.pdf" rel="nofollow noopener">gahighwaysafety.org (PDF)</a>` },
-      { slug: "atlanta", name: "Atlanta", city: "Atlanta", kw: "atlanta", second: { name: "Decatur", kw: "decatur-ga" },
+      { slug: "atlanta", name: "Atlanta", city: "Atlanta", kw: "atlanta", second: { name: "Decatur", kw: "decatur-ga", county: "DeKalb County", court: "the State Court of DeKalb County" },
+        county: "Fulton County", court: "the State Court of Fulton County or DeKalb County", roads: "I-75, I-85, I-20, I-285 and GA-400",
         local: "From I-75, I-85, I-20, I-285, GA-400 and the Downtown Connector, crashes are common across Atlanta, Decatur and the metro area.",
         truckLocal: "I-75, I-85 and I-20 meet in Atlanta and I-285 rings it, so drivers here share the road with heavy trucks every day.",
         report: "the Atlanta Police Department, county police or the Georgia State Patrol" },
-      { slug: "cobb-county", name: "Cobb County", city: "Marietta", kw: "marietta", second: { name: "Kennesaw", kw: "kennesaw" },
+      { slug: "cobb-county", name: "Cobb County", city: "Marietta", kw: "marietta", second: { name: "Kennesaw", kw: "kennesaw", county: "Cobb County", court: "the State Court of Cobb County" },
+        county: "Cobb County", court: "the State Court of Cobb County", roads: "I-75, I-285, I-575 and Cobb Parkway",
         local: "From I-75, I-285, I-575 and Cobb Parkway, crashes are common across Marietta, Kennesaw and Smyrna.",
         truckLocal: "I-75 and I-575 carry freight through Cobb County, so drivers around Marietta share the road with heavy trucks every day.",
         report: "the Marietta Police Department, the Cobb County Police Department or the Georgia State Patrol" },
-      { slug: "gwinnett-county", name: "Gwinnett County", city: "Lawrenceville", kw: "lawrenceville", second: { name: "Duluth", kw: "duluth-ga" },
+      { slug: "gwinnett-county", name: "Gwinnett County", city: "Lawrenceville", kw: "lawrenceville", second: { name: "Duluth", kw: "duluth-ga", county: "Gwinnett County", court: "the State Court of Gwinnett County" },
+        county: "Gwinnett County", court: "the State Court of Gwinnett County", roads: "I-85, I-985 and GA-316",
         local: "From I-85, I-985, GA-316 and Peachtree Industrial Boulevard, crashes are common across Lawrenceville, Duluth and Gwinnett County.",
         truckLocal: "I-85 and I-985 carry freight through Gwinnett County, so drivers around Lawrenceville and Duluth share the road with heavy trucks every day.",
         report: "the Gwinnett County Police Department, city police or the Georgia State Patrol" },
-      { slug: "north-fulton", name: "North Fulton", city: "Alpharetta", kw: "alpharetta", second: { name: "Roswell", kw: "roswell-ga" },
+      { slug: "north-fulton", name: "North Fulton", city: "Alpharetta", kw: "alpharetta", second: { name: "Roswell", kw: "roswell-ga", county: "Fulton County", court: "the State Court of Fulton County" },
+        county: "Fulton County", court: "the State Court of Fulton County", roads: "GA-400 and Holcomb Bridge Road",
         local: "From GA-400, Holcomb Bridge Road and Old Milton Parkway, crashes are common across Alpharetta, Roswell and Milton.",
         truckLocal: "GA-400 carries commuters and delivery trucks through Alpharetta and Roswell every day.",
         report: "the Alpharetta Department of Public Safety, the Roswell Police Department or the Georgia State Patrol" },
-      { slug: "augusta", name: "Augusta", city: "Augusta", kw: "augusta", second: { name: "Evans", kw: "evans-ga" },
+      { slug: "augusta", name: "Augusta", city: "Augusta", kw: "augusta", second: { name: "Evans", kw: "evans-ga", county: "Columbia County", court: "the Superior Court of Columbia County" },
+        county: "Richmond County", court: "the State Court of Richmond County", roads: "I-20, I-520 and Washington Road",
         local: "From I-20, I-520 and Washington Road, crashes are common across Augusta, Evans and Martinez.",
         truckLocal: "I-20 between Atlanta and Columbia, South Carolina runs through Augusta, so drivers here share the road with heavy trucks every day.",
         report: "the Richmond County Sheriff's Office or the Georgia State Patrol" },
-      { slug: "macon", name: "Macon", city: "Macon", kw: "macon", second: { name: "Warner Robins", kw: "warner-robins" },
+      { slug: "macon", name: "Macon", city: "Macon", kw: "macon", second: { name: "Warner Robins", kw: "warner-robins", county: "Houston County", court: "the State Court of Houston County" },
+        county: "Bibb County", court: "the State Court of Bibb County", roads: "I-75, I-16 and I-475",
         local: "From I-75, I-16 and I-475, crashes are common across Macon, Warner Robins and Middle Georgia.",
         truckLocal: "I-75 and I-16 meet in Macon, so drivers in Middle Georgia share the road with heavy trucks every day.",
         report: "the Bibb County Sheriff's Office, the Warner Robins Police Department or the Georgia State Patrol" },
-      { slug: "savannah", name: "Savannah", city: "Savannah", kw: "savannah", second: { name: "Pooler", kw: "pooler-ga" },
+      { slug: "savannah", name: "Savannah", city: "Savannah", kw: "savannah", second: { name: "Pooler", kw: "pooler-ga", county: "Chatham County", court: "the State Court of Chatham County" },
+        county: "Chatham County", court: "the State Court of Chatham County", roads: "I-16, I-95 and the Truman Parkway",
         local: "From I-16, I-95, the Truman Parkway and US-80, crashes are common across Savannah, Pooler and Chatham County.",
         truckLocal: "Trucks serving the Port of Savannah fill I-16 and I-95, so drivers around Savannah and Pooler share the road with them every day.",
         report: "the Savannah Police Department, the Chatham County Police Department or the Georgia State Patrol" },
-      { slug: "athens", name: "Athens", city: "Athens", kw: "athens", second: { name: "Watkinsville", kw: "watkinsville" },
+      { slug: "athens", name: "Athens", city: "Athens", kw: "athens", second: { name: "Watkinsville", kw: "watkinsville", county: "Oconee County", court: "the Superior Court of Oconee County" },
+        county: "Clarke County", court: "the State Court of Athens-Clarke County", roads: "the Athens Perimeter, US-78, US-441 and GA-316",
         local: "From the Athens Perimeter (Loop 10), US-78, US-441 and GA-316, crashes are common across Athens, Clarke County and Watkinsville.",
         truckLocal: "GA-316 and US-441 carry trucks through Athens, so drivers on the Perimeter share the road with them every day.",
         report: "the Athens-Clarke County Police Department or the Georgia State Patrol" },
@@ -301,17 +342,22 @@ const FEDERAL = {
 function keywordDraft(S, a, k, url) {
   const L = S.law, depth = "../../";
   const city = k.second ? a.second.name : a.city;
+  const here = k.second ? a.second : a; // the page's own city: its county and court
   const where = a.statewide ? S.name : `${city}, ${S.abbr}`;
   const clients = a.statewide ? `clients across ${S.name}` : `${a.city}-area clients`;
   const Noun = cap(k.noun), Who = cap(k.who), kw = `${k.noun} ${k.who}`;
-  const h1 = k.near ? `${Noun} ${Who} Near Me in ${where}` : `${Noun} ${Who} in ${where}`;
+  // the other word for the same thing, for searches that use it ("lawyer" on an attorney page)
+  const Alt = k.who === "lawyer" ? "Attorney" : "Lawyer";
+  // a statewide page takes the keyword's own word order ("Georgia Car Accident Lawyer")
+  const h1 = k.near ? `${Noun} ${Who} Near Me in ${where}` : a.statewide ? `${S.name} ${Noun} ${Who}` : `${Noun} ${Who} in ${where}`;
   const crash = k.truck ? "truck crash" : k.noun;
   const desc = k.near
     ? `Looking for ${an(kw)} near you in ${where}? Talk to Goldberg &amp; Loren free, by phone or video, 24/7. No fee unless we win.`
     : `Hurt in ${an(crash)} in ${where}? ${first(an(kw))} at Goldberg &amp; Loren can take on the insurer for you. Free review, no fee unless we win. Call 24/7.`;
+  // near the top: no office visit needed, anywhere in the state
   const sub = k.near
-    ? `Looking for ${an(kw)} near you? You don't need to drive to an office: we meet ${clients} by phone or video, 24/7.`
-    : `Hurt in ${an(crash)} in ${where}? Talk to a Goldberg &amp; Loren ${kw} today. Free, 24/7.`;
+    ? `Looking for ${an(kw)} near you? You don't need to drive to an office: we meet clients ${a.statewide ? "anywhere" : `in ${a.city} and anywhere else`} in ${S.name} by phone or video, 24/7.`
+    : `Hurt in ${an(crash)} in ${where}? Talk to a Goldberg &amp; Loren ${kw} today, free. We meet clients anywhere in ${S.name} by phone or video, 24/7.`;
   const local = `${k.truck ? a.truckLocal : a.local}${a.stat ? " " + a.stat + "{s1}" : ""}`;
   const steps = k.truck
     ? [["Call 911 and get checked out.", "Truck-crash injuries are often worse than they first feel."], ["Photograph the truck.", "Get the company name, USDOT number and trailer number."],
@@ -326,12 +372,56 @@ function keywordDraft(S, a, k, url) {
   const faqs = [
     k.near ? [`Do I need ${an(kw)} near me?`, `Not necessarily. What matters is a lawyer who knows ${S.name} law and answers fast. We meet ${clients} by phone or video, 24/7, so you don't have to travel. ${S.name} cases are handled by attorney ${S.attorney}.`]
            : ["Do I have to come to an office?", `No. We meet ${clients} by phone or video, 24/7, so you don't have to travel. ${S.name} cases are handled by attorney ${S.attorney}.`],
+    [`Is ${an(`${k.noun} lawyer`)} the same as ${an(`${k.noun} attorney`)}?`, `Yes. Both mean a licensed lawyer who can take your case. Whether you search for ${k.truck
+      ? "a truck accident lawyer, an 18-wheeler attorney or a semi-truck wreck lawyer" : "a car accident lawyer, an auto accident attorney or a car wreck lawyer"}, you reach the same Goldberg &amp; Loren team.`],
     [`How long do I have to file a claim in ${S.name}?`, L.deadlineFaq],
     ["What if I was partly at fault?", L.faultFaq],
     k.truck ? ["Who can be held responsible for a truck crash?", `Possibly the driver, the motor carrier, the trailer or cargo loader, or a maintenance company. Federal rules on driver hours and inspections (49 CFR Parts 390–396) often matter.{s4}`]
             : ["What if the other driver had no insurance?", L.uninsuredFaq],
     ["What does it cost?", "Nothing up front. The case review is free, and we only collect a fee if we recover money for you. Case expenses are explained before you sign."],
   ];
+  const cta = `<a class="btn gold cta-inline" href="#case-form">Get my free review →</a>`;
+  // the city's own facts: who files the report, where a suit is heard, the deadline
+  const citySection = a.statewide ? null : `<h2 class="h">${Noun} ${Alt}s Serving ${city} and ${here.county}</h2>
+ <p class="lead">${k.truck ? "Semi, 18-wheeler or delivery truck: whatever hit you" : "Car accident, auto accident or car wreck: whatever you call it"}, local details shape ${an(S.name)} claim. Here's what matters after ${an(crash)} in ${city}.</p>
+ ${cards([["The crash report", `Usually filed by ${k.second ? L.anyReport : a.report}. We can request it for you.`], ["Where your case is heard", L.courtCard(here.court)], ["Your deadline", L.deadlineCard]])}
+ ${cta}`;
+  // the whole state, for searches that name no city: the statewide pages and every near-me page
+  let stateSection = null;
+  if (a.statewide || k.near) {
+    const feat = [...L.featured.map(slug => S.areas.find(x => x.slug === slug)).map(x => ({ ...x, name: x.city })), ...L.serving];
+    const list = feat.map(x => [x.name, `Main roads: ${x.roads}. Crash reports usually come from ${x.report}; ${L.courtIn} ${x.court}.`]);
+    const others = S.areas.filter(x => !x.statewide && !L.featured.includes(x.slug)).map(x => x.city);
+    if (list.length % 3) list.push([`Anywhere else in ${S.name}`, `${others.join(", ")} and the rest of ${S.name}: we meet you by phone or video, wherever you are.`]);
+    const counties = [...new Set([...S.areas.filter(x => !x.statewide).flatMap(x => [x.county, x.second.county]), ...L.serving.map(x => x.county)])];
+    stateSection = `<h2 class="h">${a.statewide ? `${Noun} ${Alt}s Serving All of ${S.name}` : `Serving Clients Anywhere in ${S.name}`}</h2>
+ <p class="lead">You don't have to live near an office: we meet clients anywhere in ${S.name} by phone or video, 24/7. ${L.venue}</p>
+ ${cards(list)}
+ <p class="lead" style="margin:22px 0 10px"><b>Deadline:</b> ${first(L.deadline)}</p>
+ <p style="margin:0 0 10px;font-weight:700;color:var(--navy-deep)">Counties we serve include:</p>
+ <ul class="chips">${counties.map(c => `<li>${c}</li>`).join("")}</ul>
+ ${cta}`;
+  }
+  const sections = [
+    `<h2 class="h">Do You Have ${an(`${city} ${Noun}`)} Case?</h2>
+ <p class="lead">Most strong claims have three things in common.</p>
+ <div class="g3"><div class="card"><div class="ic">1</div><b>You were hurt</b><p>Injuries, medical bills, missed work or a wrecked vehicle. Even if pain showed up days later.</p></div><div class="card"><div class="ic">2</div><b>Someone else was at fault</b><p>${L.faultCard}</p></div><div class="card"><div class="ic">3</div>${k.truck
+    ? `<b>There's a trucking company to pay</b><p>Interstate carriers must carry at least $750,000 in liability coverage, far more than a car driver.{s5}</p>`
+    : `<b>There's insurance to pay</b><p>${L.insuranceCard}</p>`}</div></div>
+ <a class="btn gold cta-inline" href="#case-form">Find out free →</a>`,
+    citySection, stateSection,
+    `<h2 class="h">What to Do After ${an(k.truck ? "Truck Crash" : Noun)} in ${city}</h2>
+ <p class="lead">Short on time? Do these, then call us. We handle the rest.</p>
+ <ol class="steps">${steps.map(([b, t]) => `<li><span><b>${b}</b> ${t}</span></li>`).join("")}</ol>`,
+    `<h2 class="h">${k.truck ? "Truck Crashes" : `${Noun}s`} Our ${city} ${Who}s Handle</h2>
+ <ul class="chips">${chips.map(c => `<li>${c}</li>`).join("")}</ul>`,
+    `<h2 class="h">What ${an(`${S.name} ${k.truck ? "Truck Accident" : Noun}`)} Claim Can Recover</h2>
+ <p class="lead">${L.damagesLead}</p>
+ <div class="g3 dm"><div class="card"><b>Medical bills</b><p>ER, surgery, therapy and the care you'll need in the future.</p></div><div class="card"><b>Lost wages</b><p>Time missed from work, and lost earning ability if you can't go back.</p></div><div class="card"><b>Pain &amp; suffering</b><p>Physical pain, emotional distress and loss of enjoyment of life.</p></div><div class="card"><b>Permanent injury &amp; scarring</b><p>Lasting impairment or disfigurement.</p></div><div class="card"><b>Property damage</b><p>Repair or replacement of your vehicle, plus a rental.</p></div><div class="card"><b>Wrongful death</b><p>${L.wrongfulDeath}</p></div></div>`,
+    `<h2 class="h">What Our Clients Say</h2>
+ ${REVIEWS}
+ <p style="font-size:12.5px;color:var(--slate)">Results depend on each case's facts.</p>`,
+  ].filter(Boolean);
   return footnotes(`${head(S, { title: `${h1} | Free Case Review 24/7 | Goldberg & Loren`, desc, url, depth, preload: true })}
 <!-- ${S.abbr} SKAG page for keyword "${k.keyword.replace(/-/g, " ")}" (${a.name}). Drafted by state-landers.mjs. -->
 ${header(S, depth)}
@@ -350,41 +440,13 @@ ${header(S, depth)}
   <p class="local">${local}</p>
  </div>
  ${callband(S)}
-${form("case-form", `Free ${city} ${Noun} Review`, "Takes about a minute. No obligation.", k.truck)}
+${form("case-form", `Free ${city} ${Noun} Review`, "Takes about a minute. No fee unless we win.", k.truck)}
 </div></div></section>
 ${TRUST}
-
-<section class="s"><div class="w">
- <h2 class="h">Do You Have ${an(`${city} ${Noun}`)} Case?</h2>
- <p class="lead">Most strong claims have three things in common.</p>
- <div class="g3"><div class="card"><div class="ic">1</div><b>You were hurt</b><p>Injuries, medical bills, missed work or a wrecked vehicle. Even if pain showed up days later.</p></div><div class="card"><div class="ic">2</div><b>Someone else was at fault</b><p>${L.faultCard}</p></div><div class="card"><div class="ic">3</div>${k.truck
-    ? `<b>There's a trucking company to pay</b><p>Interstate carriers must carry at least $750,000 in liability coverage, far more than a car driver.{s5}</p>`
-    : `<b>There's insurance to pay</b><p>${L.insuranceCard}</p>`}</div></div>
- <a class="btn gold cta-inline" href="#case-form">Find out free →</a>
-</div></section>
-
-<section class="s alt"><div class="w">
- <h2 class="h">What to Do After ${an(k.truck ? "Truck Crash" : Noun)} in ${city}</h2>
- <p class="lead">Short on time? Do these, then call us. We handle the rest.</p>
- <ol class="steps">${steps.map(([b, t]) => `<li><span><b>${b}</b> ${t}</span></li>`).join("")}</ol>
-</div></section>
-
-<section class="s"><div class="w">
- <h2 class="h">${k.truck ? "Truck Crashes" : `${Noun}s`} Our ${city} ${Who}s Handle</h2>
- <ul class="chips">${chips.map(c => `<li>${c}</li>`).join("")}</ul>
-</div></section>
-
-<section class="s alt"><div class="w">
- <h2 class="h">What ${an(`${S.name} ${k.truck ? "Truck Accident" : Noun}`)} Claim Can Recover</h2>
- <p class="lead">${L.damagesLead}</p>
- <div class="g3 dm"><div class="card"><b>Medical bills</b><p>ER, surgery, therapy and the care you'll need in the future.</p></div><div class="card"><b>Lost wages</b><p>Time missed from work, and lost earning ability if you can't go back.</p></div><div class="card"><b>Pain &amp; suffering</b><p>Physical pain, emotional distress and loss of enjoyment of life.</p></div><div class="card"><b>Permanent injury &amp; scarring</b><p>Lasting impairment or disfigurement.</p></div><div class="card"><b>Property damage</b><p>Repair or replacement of your vehicle, plus a rental.</p></div><div class="card"><b>Wrongful death</b><p>${L.wrongfulDeath}</p></div></div>
-</div></section>
-
-<section class="s"><div class="w">
- <h2 class="h">What Our Clients Say</h2>
- ${REVIEWS}
- <p style="font-size:12.5px;color:var(--slate)">Results depend on each case's facts.</p>
-</div></section>
+${sections.map((s, i) => `
+<section class="s${i % 2 ? " alt" : ""}"><div class="w">
+ ${s}
+</div></section>`).join("\n")}
 
 <section class="fee" id="start"><div class="w">
  <div><p class="big">No fee<br><em>unless we win.</em></p><p>You pay nothing up front. We only get paid if we recover money for you.</p><p style="color:var(--gold-light);font-weight:700">Call ${S.display} · Open 24/7 · Se habla español</p></div>

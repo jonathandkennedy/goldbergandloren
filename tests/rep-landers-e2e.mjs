@@ -6,8 +6,11 @@
 // rep's review notes or unverified claims survive, titles are short and every title and
 // description is the page's own, the schema matches the page, every form sends a tagged lead
 // to the live landers' inbox and thank-you page (which loads the market's GTM container), the
-// live landers' tracking is in place, the partners' photo and the rental-car heading are in
-// the hero. Formspree mocked, third parties blocked.
+// live landers' tracking is in place, the partners' photo and the rental-car line are in
+// the hero. Tennessee and Georgia also get the landing-page fixes of 2026-12-03: no state on the
+// (Texas) reviews, the rental-car line not a heading, a section with the city's (or the state's)
+// courts, crash reports and deadline, both "lawyer" and "attorney", and on a phone the form on
+// the first screen. Formspree mocked, third parties blocked.
 import { chromium } from "playwright";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -168,7 +171,12 @@ for (const p of PAGES) {
   if (st) {
     expect("state pages: attorney responsible for the ad named", file, html.includes(`Attorney responsible for this advertisement: ${st.attorney}.`));
     const labels = (html.match(/ · Texas client<\/small>/g) || []).length;
-    expect("state pages: every review labelled as a Texas client's", file, (p.kind === "sitelink" || labels === 3) && !html.includes("· Client review<"), `${labels} labels`);
+    if (p.group === "AZ") expect("Arizona: every review labelled as a Texas client's", file, (p.kind === "sitelink" || labels === 3) && !html.includes("· Client review<"), `${labels} labels`);
+    else {
+      const revs = [...html.matchAll(/<div class="rev">[\s\S]*?<small>([^<]*)<\/small>/g)].map(m => m[1]);
+      expect("Tennessee, Georgia: the reviews carry a name and no state, and the page never says Texas", file,
+        (p.kind === "sitelink" ? !revs.length : revs.length === 3 && revs.every(r => /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(r))) && !/Texas/.test(html), revs.join(" | "));
+    }
   }
   // ad relevance: the keyword in the headline, the city in the section headings
   if (st && p.group !== "AZ" && p.kind === "keyword") {
@@ -176,10 +184,40 @@ for (const p of PAGES) {
     const norm = s => s.toLowerCase().replace(/[^a-z ]+/g, " ").replace(/\s+/g, " ");
     const missing = p.keyword.split("-").filter(w => !norm(h1).split(" ").includes(w));
     expect("new states: the H1 carries every word of the page's keyword", file, !missing.length, `${h1} lacks ${missing}`);
-    const city = h1.match(/ in ([^,]+?)(?:, [A-Z]{2})?$/)?.[1]; // the city, or the state on a statewide page
+    const city = p.area === "statewide" ? st.name : h1.match(/ in ([^,]+?)(?:, [A-Z]{2})?$/)?.[1]; // the city, or the state on a statewide page
+    if (p.area === "statewide" && !/near-me$/.test(p.keyword)) expect("statewide: the H1 in the keyword's word order", file, h1 === `${st.name} ${p.keyword.replace(/-(georgia|tennessee)$/, "").split("-").map(w => w[0].toUpperCase() + w.slice(1)).join(" ").replace("Semi Truck", "Semi-Truck")}`, h1);
     const h2s = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g)].map(m => text(m[1]));
     const withCity = h2s.filter(h => city && h.includes(city)).length;
     expect("new states: the city in at least 5 H2s, the H1 in the title", file, withCity >= 5 && decode((html.match(/<title>([^<]*)/) || [, ""])[1]).startsWith(h1), `${withCity} of ${h2s.length} H2s name ${city}`);
+    // both words people search with, in a heading and in the copy
+    const heads = [h1, ...h2s].join(" ").toLowerCase();
+    const body = text(html.replace(/<h[12]\b[\s\S]*?<\/h[12]>/g, "").replace(/<head>[\s\S]*?<\/head>/, "").replace(/<script\b[\s\S]*?<\/script>/g, "")).toLowerCase();
+    expect("new states: \"lawyer\" and \"attorney\" both in the headings and both in the copy", file,
+      /lawyer/.test(heads) && /attorney/.test(heads) && /lawyer/.test(body) && /attorney/.test(body) && /car wreck|18-wheeler/.test(body));
+    // the first paragraph names the place and says no office visit is needed, anywhere in the state
+    const sub = text((html.match(/<p class="sub">([\s\S]*?)<\/p>/) || [, ""])[1]);
+    expect("new states: the first paragraph names the place and offers phone or video anywhere in the state", file,
+      sub.includes(city) && new RegExp(`anywhere(?: else)? in ${st.name} by phone or video`).test(sub), sub);
+    // the deadline in the page's copy, not only in the (collapsed) FAQ
+    const open = text(html.replace(/<section class="s faq">[\s\S]*?<\/section>/, ""));
+    expect("new states: the state's filing deadline on the page outside the FAQ", file,
+      st.abbr === "TN" ? /one year (?:from|of) the crash/i.test(open) : /two years (?:from|of) the crash/i.test(open));
+    // the city's courts, crash reports and deadline (city pages), the state's cities and counties
+    // (statewide and near-me pages)
+    const h2Local = h2s.find(h => / Serving /.test(h) && !/Anywhere|All of/.test(h));
+    const h2State = h2s.find(h => /Serving (?:All of|Clients Anywhere in) /.test(h));
+    if (p.area !== "statewide") {
+      const sec = html.split(/<h2 class="h">[^<]* Serving (?!All of|Clients Anywhere)/)[1]?.split("</section>")[0] || "";
+      expect("city pages: a section with the city and its county, its crash report, court and deadline", file,
+        !!h2Local && h2Local.includes(city) && / County$/.test(h2Local) && /The crash report/.test(sec) && /Where your case is heard/.test(sec)
+        && /Your deadline/.test(sec) && (st.abbr === "TN" ? /Circuit Court/ : /(?:State|Superior) Court of/).test(sec), h2Local || "no section");
+    }
+    if (p.area === "statewide" || /near-me$/.test(p.keyword)) {
+      const sec = html.split(/<h2 class="h">[^<]*Serving (?:All of|Clients Anywhere in) /)[1]?.split("</section>")[0] || "";
+      const cards = (sec.match(/<div class="card">/g) || []).length, counties = (sec.match(/<li>[^<]* County<\/li>/g) || []).length;
+      expect("statewide and near-me pages: the state's cities (roads, reports, courts), deadline and counties", file,
+        !!h2State && h2State.includes(st.name) && cards >= 6 && counties >= 8 && /Deadline:/.test(sec) && /by phone or video/.test(sec), `${h2State} ${cards} cards ${counties} counties`);
+    }
   }
   const rel = [...html.matchAll(/href="(\.\.\/[^"#]+)"/g)].map(m => m[1]).filter(h => !existsSync(`${ROOT}/${p.dir}/${h}index.html`));
   expect("links to other rep pages resolve", file, !rel.length, rel.join(", "));
@@ -220,11 +258,20 @@ const heroClip = () => {
   return worst ? `${worst.tagName.toLowerCase()}${worst.getAttribute("class") ? "." + worst.getAttribute("class").split(" ")[0] : ""} +${Math.round(px)}px` : "";
 };
 const snapshot = pg => pg.evaluate(() => {
-  const r = document.querySelectorAll("h2.rental"), h = r[0];
+  const r = document.querySelectorAll(".rental"), h = r[0];
   const above = document.querySelector(".cta-row") || document.querySelector(".hero ul.checks");
   const img = document.querySelector(".hero-team img");
   return {
     rental: r.length !== 1 ? `${r.length} found` : !h.closest("section.hero") ? "not in the hero" : h.getBoundingClientRect().top < above.getBoundingClientRect().bottom ? "above the call buttons" : h.textContent.trim(),
+    rentalTag: h ? h.tagName.toLowerCase() : "",
+    // after the crash-facts paragraph (Tennessee, Georgia), not over it
+    rentalAfterLocal: !!(h && document.querySelector(".hero .local") && document.querySelector(".hero .local").compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING),
+    // the form's first field and a call link, on an iPhone 14's first screen (390 × 664 under the
+    // browser's bars) above the sticky call bar
+    fold: (() => { const inp = document.querySelector("#case-form input:not(.hp)"), bar = document.querySelector(".mbar"), call = document.querySelector(".hcall");
+      const barH = bar && getComputedStyle(bar).display !== "none" ? bar.getBoundingClientRect().height : 0;
+      return { field: inp ? Math.round(inp.getBoundingClientRect().bottom + scrollY) : 9999, limit: Math.round(664 - barH),
+        call: !!call && getComputedStyle(call).display !== "none" && call.getBoundingClientRect().bottom + scrollY <= 664 }; })(),
     photo: img ? img.complete && img.naturalWidth > 0 : false,
     tags: [...document.querySelectorAll(".hero-team .tn b")].map(b => b.textContent),
     dl: (window.dataLayer || []).filter(e => e.event === "page_variant").map(e => e.variant),
@@ -267,7 +314,11 @@ for (const width of [320, 390]) {
     expect(`${width}px: nothing in the hero runs past the screen edge`, file, !clip, clip);
     if (width === 320) continue;
     expect("nothing on the page 404s", file, !missing.length, missing.join(", "));
-    expect("rental-car H2 under the call buttons", file, s.rental === RENTAL, s.rental);
+    const drafted = !!p.draft;
+    expect("rental-car line under the call buttons (an H2; Tennessee and Georgia: a line after the crash facts, not a heading)", file,
+      s.rental === RENTAL && (drafted ? s.rentalTag === "p" && s.rentalAfterLocal : s.rentalTag === "h2"), `${s.rental} <${s.rentalTag}>${drafted && !s.rentalAfterLocal ? " before the crash facts" : ""}`);
+    if (drafted) expect("Tennessee, Georgia on a phone: a call button and the form's first field on the first screen", file,
+      s.fold.call && s.fold.field <= s.fold.limit, `field ends at ${s.fold.field}px, limit ${s.fold.limit}px, call ${s.fold.call}`);
     expect("partners' photo loads, name tags James M. Loren and George Z. Goldberg", file, s.photo && s.tags.join() === "James M. Loren,George Z. Goldberg", `${s.photo} ${s.tags}`);
     expect("page_variant pushed once, with the group's tag", file, s.dl.length === 1 && s.dl[0] === p.variant, JSON.stringify(s.dl));
     expect("no review note in the rendered text", file, !/VERIFY|PLACEHOLDER|Legal review/.test(s.text));

@@ -739,3 +739,48 @@ The build removes the same unverified claims as in Texas: "home or hospital" vis
   - The five old `-athens-ga` URLs redirect to the new ones and keep the query string and hash (`RENAMED` in `state-landers.mjs`).
   - This is the same pattern as `maximize-compensation.html`. An ad still pointing at an old URL keeps its gclid.
 - **Call tracking (2026-11-02):** each state has its own CallTrackingMetrics account, set as `callTracking` in `state-landers.mjs`. Tennessee is company 664639969 and Georgia is 518532685. The thank-you page loads the matching one for leads from each state.
+
+## Tennessee and Georgia landing-page fixes for Quality Score (2026-12-03)
+Goal: raise Google Ads "Landing page experience" from Below average on the GA and TN statewide
+campaigns' keywords. All 149 TN/GA pages change (`state-landers.mjs` drafts, built by
+`generate-rep-landers.mjs`); URLs, phone numbers, call tracking, GTM, forms, noindex and the
+attorney-advertising lines don't. Texas and Arizona pages are untouched.
+
+- **Rental-car line:** no longer an H2. On TN/GA it is a bold line (`<p class="rental">`) after the
+  crash-facts paragraph, so it no longer reads as that paragraph's heading. Wording unchanged.
+- **Reviews:** the three reviews (from Texas clients) show the client's name only. No state, no
+  relabelling; the word "Texas" no longer appears on any TN/GA page. If the firm prefers, the
+  section can be removed instead (one block in `keywordDraft`).
+- **Statewide H1s** use the keyword's own word order: "Georgia Car Accident Lawyer" (was "Car
+  Accident Lawyer in Georgia"). Near-me and city H1s are unchanged.
+- **First paragraph** (every keyword page) names the place and says the firm meets clients
+  anywhere in the state by phone or video. No office is claimed or implied.
+- **City pages:** a new section, "{Case} {Lawyers|Attorneys} Serving {City} and {County}", with
+  three cards: who files the crash report, the court a suit is usually heard in (TN: the county's
+  Circuit Court, filed where the crash happened, Tenn. Code Ann. § 20-4-101; GA: the county's State
+  Court, or its Superior Court where it has none (Columbia, Oconee), generally where the at-fault
+  driver lives, Ga. Const. art. VI, § II, ¶ VI) and the
+  state's deadline (TN one year, GA two years, as in the ads).
+- **Statewide and near-me pages:** a new section, "… Serving All of {State}" (city near-me pages:
+  "Serving Clients Anywhere in {State}"), with roads, crash-report agency and court for the big
+  metros (GA: Atlanta, Macon, Augusta, Savannah, Columbus; TN: Nashville, Memphis, Knoxville,
+  Chattanooga, Murfreesboro, Clarksville), the deadline and the counties served.
+- **Both words:** the new section's H2 uses the other word ("Lawyers" on an attorney page, and the
+  reverse), and a new FAQ, "Is a car accident lawyer the same as a car accident attorney?",
+  mentions auto accident and car wreck searches (truck pages: 18-wheeler, semi-truck).
+- **Phones:** headline, call button and form come first; checklist, rental line, partners' photo
+  and crash facts follow the form. The form's first field is on the first screen above the sticky
+  call bar at 360×640, 375×667, 390×664 and 412×839, and a call button is always visible (header
+  and sticky bar). Desktop layout is unchanged apart from the rental line.
+- **Speed:** Lighthouse 12 mobile (simulated slow 4G, tracking scripts blocked): score 99, LCP
+  1.7–1.8 s, CLS 0. Re-run PageSpeed Insights on the live pages after deploy; GTM, Clarity,
+  ClickCease and CallTrackingMetrics add blocking time there.
+- **Tests:** `tests/rep-landers-e2e.mjs` checks each of the above on every TN/GA page.
+- **Not done here (needs Google Ads access):** confirming each keyword's final URL (handoff step 0)
+  and finding the GA "hit and run lawyer" lander used as the model.
+- **Sources checked (2026-12-03):** each court against its county's or clerk's site (Columbia and
+  Oconee have no State Court), Tenn. Code Ann. §§ 20-4-101 and 16-15-501 (General Sessions up to
+  $25,000), Ga. Const. art. VI, § II, ¶ VI, and the crash-report agencies' own pages (Columbus PD,
+  Bibb and Richmond County Sheriff's Offices, Savannah PD, Chatham County PD, Clarksville PD).
+- **Needs the firm's approval before ads rely on it:** the new court, venue and crash-report
+  statements (all cited), and the review treatment.
